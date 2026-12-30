@@ -1,0 +1,29 @@
+[workspace]
+name = "schoology"
+channels = ["conda-forge"]
+platforms = ["osx-arm64", "osx-64", "linux-64"]
+
+[dependencies]
+python = ">=3.12,<3.14"
+
+[pypi-dependencies]
+playwright = ">=1.50"
+
+# Credentials are read only from environment variables:
+#   SCHOOLOGY_USER, SCHOOLOGY_PASS, (optional) SCHOOLOGY_SCHOOL
+#   POWERSCHOOL_USER, POWERSCHOOL_PASS
+# No cookies or session state are saved; every run logs in fresh.
+#
+# Every script task removes __pycache__ when it finishes, even if the script
+# fails, and still exits with the script's own status.
+[tasks]
+install-browser = "playwright install chromium"
+clean = "rm -rf __pycache__"
+schoology-login = { cmd = "python login.py; status=$?; rm -rf __pycache__; exit $status", depends-on = ["install-browser"] }
+schoology-grades = { cmd = "python grades.py; status=$?; rm -rf __pycache__; exit $status", depends-on = ["install-browser"] }
+powerschool-login = { cmd = "python powerschool_login.py; status=$?; rm -rf __pycache__; exit $status", depends-on = ["install-browser"] }
+grades = { cmd = "python grades_summary.py; status=$?; rm -rf __pycache__; exit $status", depends-on = ["install-browser"] }
+powerschool-grades = { cmd = "python powerschool_grades.py; status=$?; rm -rf __pycache__; exit $status", depends-on = ["install-browser"] }
+assignments = { depends-on = ["powerschool-grades"], description = "Same as powerschool-grades: every course's assignments" }
+compare = { cmd = "python compare.py; status=$?; rm -rf __pycache__; exit $status", depends-on = ["install-browser"] }
+compare-all = { cmd = "python compare.py --all; status=$?; rm -rf __pycache__; exit $status", depends-on = ["install-browser"] }

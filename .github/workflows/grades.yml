@@ -1,0 +1,34 @@
+name: Post grades to Slack
+
+on:
+  schedule:
+    # GitHub Actions cron runs in UTC. 12:15 UTC = 7:15am EST (UTC-5), Mon–Fri.
+    # During daylight saving time (EDT, UTC-4) this fires at 8:15am local time.
+    - cron: "15 12 * * 1-5"
+  workflow_dispatch: # allows a manual run from the Actions tab
+
+permissions:
+  contents: read
+
+jobs:
+  grades:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: prefix-dev/setup-pixi@v0.11.4
+        with:
+          cache: true
+
+      # Install the browser (and the Linux libraries it needs) in its own step,
+      # so its download progress isn't captured into the Slack message.
+      - name: Install headless Chromium
+        run: pixi run playwright install --with-deps chromium
+
+      - name: Post grades to Slack
+        env:
+          SLACK_WEBHOOK: ${{ secrets.SLACK_WEBHOOK }}
+          POWERSCHOOL_USER: ${{ secrets.POWERSCHOOL_USER }}
+          POWERSCHOOL_PASS: ${{ secrets.POWERSCHOOL_PASS }}
+        run: bash github.sh "$SLACK_WEBHOOK"
