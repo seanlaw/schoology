@@ -85,6 +85,10 @@ def to_row(link, term, sec):
         "flags": ";".join(f[2:] for f in FLAGS if score.get(f)),
         "counted": "yes" if sec.get("iscountedinfinalgrade") else "no",
         "description": (sec.get("description") or "").strip(),
+        # When the score was entered/last changed, in PowerSchool's local time
+        # (America/Detroit), e.g. "2026-12-18 13:30:06". Empty if never scored.
+        "entered": score.get("scoreentrydate") or "",
+        "assignment_id": sec.get("_id"),
     }
 
 

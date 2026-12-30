@@ -1,0 +1,36 @@
+name: Post new scores to Slack
+
+on:
+  schedule:
+    # Every day at 12:30 UTC = 7:30am EST (UTC-5); 8:30am during daylight time.
+    # The 24-hour look-back then covers the previous school day and both
+    # nightly PowerSchool syncs (~11:20pm and ~3:01am).
+    - cron: "30 12 * * *"
+  workflow_dispatch: # allows a manual run from the Actions tab
+
+permissions:
+  contents: read
+
+jobs:
+  check-updates:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: prefix-dev/setup-pixi@v0.11.4
+        with:
+          cache: true
+
+      # Install the browser (and the Linux libraries it needs) in its own step,
+      # so its download progress isn't captured into the Slack message.
+      - name: Install headless Chromium
+        run: pixi run playwright install --with-deps chromium
+
+      # Posts only if a score was posted in the last 24 hours (or on an error).
+      - name: Post new scores to Slack
+        env:
+          SLACK_WEBHOOK: ${{ secrets.SLACK_WEBHOOK }}
+          POWERSCHOOL_USER: ${{ secrets.POWERSCHOOL_USER }}
+          POWERSCHOOL_PASS: ${{ secrets.POWERSCHOOL_PASS }}
+        run: bash github.sh "$SLACK_WEBHOOK" check-updates

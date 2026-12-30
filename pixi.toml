@@ -25,5 +25,6 @@ powerschool-login = { cmd = "python powerschool_login.py; status=$?; rm -rf __py
 grades = { cmd = "python grades_summary.py; status=$?; rm -rf __pycache__; exit $status", depends-on = ["install-browser"] }
 powerschool-grades = { cmd = "python powerschool_grades.py; status=$?; rm -rf __pycache__; exit $status", depends-on = ["install-browser"] }
 assignments = { depends-on = ["powerschool-grades"], description = "Same as powerschool-grades: every course's assignments" }
+check-updates = { cmd = "python check_updates.py; status=$?; rm -rf __pycache__; exit $status", depends-on = ["install-browser"], description = "PowerSchool assignments whose score was entered or changed in the last 24 hours" }
 compare = { cmd = "python compare.py; status=$?; rm -rf __pycache__; exit $status", depends-on = ["install-browser"] }
 compare-all = { cmd = "python compare.py --all; status=$?; rm -rf __pycache__; exit $status", depends-on = ["install-browser"] }
